@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru" class="scroll-smooth">
 <head>
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>КОТИК-ВОРИШКА — Механическая копилка в коробке</title>
@@ -146,9 +147,119 @@
             transform: scale(1.4);
             box-shadow: 0 0 12px #FF3E8A;
         }
+
+        /* Настоящий 3D-эффект монетки с толщиной (гуртом) и бликом */
+        .coin-3d-scene {
+            perspective: 900px;
+        }
+        .coin-3d {
+            width: 136px;
+            height: 136px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: coinSpin3D 2.1s cubic-bezier(0.35, 0.05, 0.35, 1) forwards;
+        }
+        @keyframes coinSpin3D {
+            0% { transform: rotateY(0deg); }
+            100% { transform: rotateY(720deg); }
+        }
+        .coin-face {
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .coin-front {
+            transform: translateZ(7px);
+        }
+        .coin-back {
+            transform: rotateY(180deg) translateZ(7px);
+        }
+        /* Слои толщины монетки (ребристый гурт) */
+        .coin-edge {
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            background: repeating-conic-gradient(
+                from 0deg,
+                #1C1C1E 0deg 3deg,
+                #3A3A40 3deg 6deg
+            );
+            border: 2px solid #2A2A2E;
+        }
+
     </style>
 </head>
 <body class="bg-zineBlack text-zinePaper selection:bg-zinePink selection:text-zineBlack">
+
+    <!-- СТАРТОВЫЙ ЭКРАН ЗАГРУЗКИ (ПРЕЛОАДЕР С 3D-МОНЕТКОЙ) -->
+    <div id="intro-preloader" class="fixed inset-0 z-[10000] bg-zinePink cat-coin-pattern-dark flex flex-col items-center justify-center transition-transform duration-700 ease-in-out">
+        <!-- 3D Сцена для монетки -->
+        <div id="intro-coin" class="coin-3d-scene transition-opacity duration-300 ease-out drop-shadow-[0_18px_22px_rgba(28,28,30,0.4)]">
+            <div class="coin-3d">
+                <!-- Слои толщины монетки с ребристыми полосочками (гурт) -->
+                <div class="coin-edge" style="transform: translateZ(-7px);"></div>
+                <div class="coin-edge" style="transform: translateZ(-5px);"></div>
+                <div class="coin-edge" style="transform: translateZ(-3px);"></div>
+                <div class="coin-edge" style="transform: translateZ(-1px);"></div>
+                <div class="coin-edge" style="transform: translateZ(1px);"></div>
+                <div class="coin-edge" style="transform: translateZ(3px);"></div>
+                <div class="coin-edge" style="transform: translateZ(5px);"></div>
+                <div class="coin-edge" style="transform: translateZ(7px);"></div>
+
+                <!-- Лицевая сторона: Иена ¥ -->
+                <div class="coin-face coin-front overflow-hidden">
+                    <svg class="w-full h-full" viewBox="0 0 64 64" fill="none">
+                        <defs>
+                            <radialGradient id="coinGradFront" cx="35%" cy="30%" r="70%">
+                                <stop offset="0%" stop-color="#FFFFFF"/>
+                                <stop offset="65%" stop-color="#F5F3F0"/>
+                                <stop offset="100%" stop-color="#D8D2C9"/>
+                            </radialGradient>
+                        </defs>
+                        <circle cx="32" cy="32" r="30" fill="url(#coinGradFront)" stroke="#1C1C1E" stroke-width="4"/>
+                        <!-- Ребристые насечки по внешнему ободу -->
+                        <circle cx="32" cy="32" r="30" stroke="#45454B" stroke-width="3.5" stroke-dasharray="1.4 2.2"/>
+                        <circle cx="32" cy="32" r="23" stroke="#1C1C1E" stroke-width="1.8" stroke-dasharray="3 3"/>
+                        <circle cx="32" cy="32" r="20" stroke="#FF3E8A" stroke-width="1" stroke-opacity="0.45"/>
+                        <!-- Векторный символ ¥ без задержки загрузки шрифта -->
+                        <path d="M21.5 18.5 H27.2 L32 27.2 L36.8 18.5 H42.5 L34.9 31 H40.5 V34.6 H34.5 V37.4 H40.5 V41 H34.5 V46.5 H29.5 V41 H23.5 V37.4 H29.5 V34.6 H23.5 V31 H29.1 L21.5 18.5 Z" fill="#1C1C1E"/>
+                    </svg>
+                </div>
+
+                <!-- Обратная сторона: Кошачья лапка -->
+                <div class="coin-face coin-back overflow-hidden">
+                    <svg class="w-full h-full" viewBox="0 0 64 64" fill="none">
+                        <defs>
+                            <radialGradient id="coinGradBack" cx="35%" cy="30%" r="70%">
+                                <stop offset="0%" stop-color="#FFFFFF"/>
+                                <stop offset="65%" stop-color="#F5F3F0"/>
+                                <stop offset="100%" stop-color="#D8D2C9"/>
+                            </radialGradient>
+                        </defs>
+                        <circle cx="32" cy="32" r="30" fill="url(#coinGradBack)" stroke="#1C1C1E" stroke-width="4"/>
+                        <!-- Ребристые насечки по внешнему ободу -->
+                        <circle cx="32" cy="32" r="30" stroke="#45454B" stroke-width="3.5" stroke-dasharray="1.4 2.2"/>
+                        <circle cx="32" cy="32" r="23" stroke="#1C1C1E" stroke-width="1.8" stroke-dasharray="3 3"/>
+                        <!-- Лапка котика на реверсе монеты -->
+                        <g fill="#1C1C1E">
+                            <ellipse cx="32" cy="38" rx="9" ry="7"/>
+                            <circle cx="21" cy="27" r="3.4"/>
+                            <circle cx="28" cy="22.5" r="3.4"/>
+                            <circle cx="36" cy="22.5" r="3.4"/>
+                            <circle cx="43" cy="27" r="3.4"/>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+        </div>
+        <!-- Нижний рваный край -->
+        <div class="absolute -bottom-5 left-0 right-0 h-6 bg-zinePink torn-strip-bottom"></div>
+    </div>
+
 
     <!-- Зернистый шум поверх всего экрана -->
     <div class="grunge-noise"></div>
@@ -254,17 +365,25 @@
                         <!-- Полутоновый фон -->
                         <div class="absolute inset-0 halftone-pink opacity-20 pointer-events-none"></div>
 
-                        <!-- Изображение клубничного кота в коробке без лишнего текста и кнопок -->
+                        <!-- Картинка остаётся снизу как подложка -->
                         <div class="relative my-auto w-full h-full flex items-center justify-center p-2">
                             <img 
                                 id="hero-cat-img"
                                 src="Кот_в_клубничной_коробке_до_и_после1.jpg" 
                                 alt="Котик-воришка в клубничной коробке" 
-                                onerror="this.onerror=null; this.src='https://placehold.co/500x500/121212/FF3E8A?text=3D+MODEL';"
-                                class="w-full h-full object-contain drop-shadow-[0_18px_25px_rgba(255,62,138,0.45)] transition-transform duration-300 group-hover:scale-105 cursor-pointer"
-                                onclick="rotateHeroPreview()"
+                                class="w-full h-full object-contain drop-shadow-[0_18px_25px_rgba(255,62,138,0.45)] opacity-50"
                             >
                         </div>
+
+                        <!-- 3D-МОДЕЛЬ ПОВЕРХ ФРЕЙМА -->
+                        <model-viewer 
+                            src="model.glb" 
+                            alt="3D модель котика" 
+                            auto-rotate 
+                            camera-controls 
+                            shadow-intensity="1"
+                            style="position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; z-index: 20;"
+                        ></model-viewer>
                     </div>
                 </div>
 
@@ -383,15 +502,6 @@
         <div class="absolute -bottom-px left-0 right-0 h-6 bg-zineBlack torn-strip-top z-20"></div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- ЭКРАН 3: СТРОЕНИЕ (ЧЕРТЕЖ — 2 ФОТО / СХЕМЫ)                           -->
-    <!-- ===================================================================== -->
-        <!-- ===================================================================== -->
-    <!-- ЭКРАН 3: СТРОЕНИЕ (КАК НА СКРИНШОТЕ)                                  -->
-    <!-- ===================================================================== -->
-        <!-- ===================================================================== -->
-    <!-- ЭКРАН 3: СТРОЕНИЕ                                                     -->
-    <!-- ===================================================================== -->
     <section id="anatomy" class="screen-section bg-zineBlack text-zinePaper cat-coin-pattern py-16 px-4 md:px-12 relative">
 
         <div class="max-w-7xl mx-auto w-full relative z-10 flex flex-col justify-between min-h-[80vh] py-8">
@@ -411,9 +521,9 @@
                 <!-- Размытый полупрозрачный темный градиент без резких сторон для контраста белого чертежа -->
                 <div class="absolute inset-0 bg-gradient-to-radial from-zineBlack/70 via-zineBlack/40 to-transparent backdrop-blur-sm pointer-events-none"></div>
 
-                <div class="absolute top-4 left-4 font-mono text-xs text-zinePink/80 z-10">[ЧЕРТЁЖ / СХЕМА УСТРОЙСТВА]</div>
+                <div class="absolute top-4 left-4 font-mono text-xs text-zinePink/80 z-10"></div>
                 <div class="font-mono text-sm sm:text-base text-zinePaper/60 italic text-center border-2 border-dashed border-zinePink/30 p-8 rounded-xl w-full max-w-lg relative z-10 bg-zineBlack/40 backdrop-blur-xs">
-                    (добавить на схему пояснения и кнопки)
+                    
                 </div>
             </div>
 
@@ -470,7 +580,7 @@
                     </h2>
                 </div>
                 <div class="font-mono text-xs bg-zineBlack border border-zinePink/50 px-4 py-2.5 rounded-xl text-zinePaper/80">
-                    👆 Кликни на карточку слева, чтобы открыть <span class="text-zinePink font-bold">РЕЖИМ ОСМОТРА</span> и приблизить детали!
+                     <span class="text-zinePink font-bold"></span>
                 </div>
             </div>
 
@@ -486,8 +596,8 @@
                     <div class="tape-strip w-28 h-6 absolute -top-2 right-12 rotate-6 z-20"></div>
 
                     <div class="flex items-center gap-2 mb-4 border-b-2 border-zineBlack/15 pb-3 shrink-0 min-w-0">
-                        <span id="inspector-badge" class="bg-zinePink text-zineBlack font-mono font-bold text-xs px-2.5 py-1 rounded shrink-0">EDITION #01</span>
-                        <h3 id="inspector-title" class="font-display text-lg sm:text-2xl uppercase truncate">КЛУБНИЧНЫЙ КОТ (ICHIGO)</h3>
+                        <span id="inspector-badge" class="bg-zinePink text-zineBlack font-mono font-bold text-xs px-2.5 py-1 rounded shrink-0">вариант #01</span>
+                        <h3 id="inspector-title" class="font-display text-lg sm:text-2xl uppercase truncate">КЛУБНИЧНЫЙ КОТ </h3>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center my-auto">
@@ -914,9 +1024,9 @@
         const modelVariants = [
             {
                 id: "ichigo",
-                badge: "EDITION #01 // ХИТ",
+                badge: "#01 // ХИТ",
                 name: "КЛУБНИЧНЫЙ КОТ",
-                shortName: "ICHIGO (КЛУБНИКА)",
+                shortName: "",
                 boxColor: "#FF5C9D",
                 catColor: "#FFFFFF",
                 accentColor: "#FF3E8A",
@@ -929,9 +1039,9 @@
             },
             {
                 id: "mikan",
-                badge: "EDITION #02 // КЛАССИКА",
+                badge: "#02 // КЛАССИКА",
                 name: "МАНДАРИНОВЫЙ КОТ",
-                shortName: "MIKAN (МАНДАРИН)",
+                shortName: "",
                 boxColor: "#FF8A2B",
                 catColor: "#FFF5E4",
                 accentColor: "#FF6B00",
@@ -944,9 +1054,9 @@
             },
             {
                 id: "neko-black",
-                badge: "EDITION #03 // NIGHT",
+                badge: "#03 // NIGHT",
                 name: "ЧЁРНЫЙ НЕКО-НИНДЗЯ",
-                shortName: "MIDNIGHT NEKO",
+                shortName: "",
                 boxColor: "#2B2B30",
                 catColor: "#141414",
                 accentColor: "#FF3E8A",
@@ -959,9 +1069,9 @@
             },
             {
                 id: "panda",
-                badge: "EDITION #04 // SPECIAL",
+                badge: "#04 // SPECIAL",
                 name: "ПАНДА В БАМБУКЕ",
-                shortName: "BAMBOO PANDA",
+                shortName: "",
                 boxColor: "#4ADE80",
                 catColor: "#FFFFFF",
                 accentColor: "#16A34A",
@@ -1074,6 +1184,28 @@
         // Инициализация стартовых состояний при загрузке
         window.addEventListener('DOMContentLoaded', () => {
             selectVariant(0);
+        });
+
+        // 8. АНИМАЦИЯ СТАРТОВОГО ЭКРАНА ЗАГРУЗКИ (2.5 СЕКУНДЫ)
+        window.addEventListener('DOMContentLoaded', () => {
+            const preloader = document.getElementById('intro-preloader');
+            const coin = document.getElementById('intro-coin');
+            if (!preloader || !coin) return;
+
+            document.body.style.overflow = 'hidden';
+
+            setTimeout(() => {
+                coin.style.opacity = '0';
+            }, 2400);
+
+            setTimeout(() => {
+                preloader.style.transform = 'translateY(-105%)';
+                document.body.style.overflow = '';
+            }, 2100);
+
+            setTimeout(() => {
+                preloader.remove();
+            }, 3200);
         });
     </script>
 
